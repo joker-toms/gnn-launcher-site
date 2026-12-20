@@ -305,8 +305,10 @@
   const rankQ = { scope: 'national', period: 'week', code: '', page: 1, size: 20 };
   let rankTotal = 0;
 
+  let defaultBase = '';
+
   function rankBase() {
-    return (localStorage.getItem(RANK_BASE_KEY) || '').replace(/\/+$/, '');
+    return (localStorage.getItem(RANK_BASE_KEY) || defaultBase || '').replace(/\/+$/, '');
   }
 
   function fmtSeconds(sec) {
@@ -418,7 +420,18 @@
 
   const savedBase = localStorage.getItem(RANK_BASE_KEY);
   if (savedBase) document.getElementById('apiInput').value = savedBase;
-  loadRank();
+
+  // 默认服务地址放在 update/leaderboard.json：地址换了只改这一个文件，页面不用重新发
+  (async function bootRank() {
+    try {
+      const res = await fetch('update/leaderboard.json', { cache: 'no-store' });
+      if (res.ok) {
+        const info = await res.json();
+        if (info && info.api) defaultBase = String(info.api).trim().replace(/\/+$/, '');
+      }
+    } catch (e) { /* 没清单就退回手动配置 */ }
+    loadRank();
+  })();
 
 </script>
 </body>
