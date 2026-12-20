@@ -88,18 +88,6 @@
   .shot div{padding:11px 13px;color:var(--muted);font-size:12.5px}
   .shot b{color:var(--text);font-weight:600;display:block;margin-bottom:2px;font-size:13px}
 
-  /* 下载 */
-  .dl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  @media(max-width:860px){.dl{grid-template-columns:1fr}}
-  .dlcard{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
-    border-radius:17px;padding:22px;display:flex;flex-direction:column;gap:13px}
-  .dlcard h3{margin:0;font-size:17px;display:flex;align-items:center;gap:9px}
-  .pill{font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:400}
-  .meta{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;color:var(--muted)}
-  .meta b{color:var(--text);font-weight:600}
-  .note{border:1px solid rgba(255,182,77,.26);background:rgba(255,182,77,.07);border-radius:12px;
-    padding:13px 15px;color:#f0d9b8;font-size:12.5px;margin-top:16px}
-
   footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}
   .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 </style>
@@ -116,9 +104,8 @@
       <a href="#/home" data-nav="home">首页</a>
       <a href="#/features" data-nav="features">功能</a>
       <a href="#/screens" data-nav="screens">界面</a>
-      <a href="#/download" data-nav="download">下载</a>
     </nav>
-    <a class="nav-cta" href="#/download">下载 0.0.16</a>
+    <a class="nav-cta" href="https://github.com/joker-toms/gnn-launcher-site/releases/latest/download/GNN-Launcher-0.0.16-win-x64.zip">下载 0.0.16</a>
   </div>
 </header>
 
@@ -132,7 +119,7 @@
       <span class="ver"><span class="dot"></span> 0.0.16 · 2026-12-20</span>
       <div class="btns">
         <a class="btn btn-primary" href="https://github.com/joker-toms/gnn-launcher-site/releases/latest/download/GNN-Launcher-0.0.16-win-x64.zip">↓ 下载本体</a>
-        <a class="btn btn-ghost" id="homePatchBtn" href="#/download" aria-disabled="true">补丁 · 当前无补丁</a>
+        <a class="btn btn-ghost" id="homePatchBtn" aria-disabled="true">补丁 · 当前无补丁</a>
       </div>
       <div class="facts">
         <span>运行环境 <b>Windows 10 / 11 x64</b></span>
@@ -189,40 +176,6 @@
       </div>
     </div>
   </section>
-
-  <!-- ===== 下载：只有本体与补丁，每张卡只显示版本 / 大小 / 运行环境 ===== -->
-  <section class="page" data-page="download">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="kicker">Download</div>
-        <h2>下载 0.0.16</h2>
-        <p>解压即用，不需要另装 .NET 运行时；首次启动会要求确认协议，排行榜可选加入。</p>
-      </div>
-      <div class="dl">
-        <div class="dlcard">
-          <h3>星火启动器本体 <span class="pill">win-x64 · 完整包</span></h3>
-          <div class="meta">
-            <span>版本</span><b>0.0.16（2026-12-20）</b>
-            <span>大小</span><b>84.9 MB</b>
-            <span>运行环境</span><b>Windows 10 / 11 x64，无需安装 .NET</b>
-          </div>
-          <a class="btn btn-primary" href="https://github.com/joker-toms/gnn-launcher-site/releases/latest/download/GNN-Launcher-0.0.16-win-x64.zip">↓ 下载本体</a>
-        </div>
-        <div class="dlcard">
-          <h3>补丁 <span class="pill">按需发布</span></h3>
-          <div class="meta" id="patchMeta">
-            <span>版本</span><b id="patchVersion">暂无补丁</b>
-            <span>大小</span><b id="patchSize">—</b>
-            <span>运行环境</span><b>Windows 10 / 11 x64，无需安装 .NET</b>
-          </div>
-          <a class="btn btn-ghost" id="patchBtn" aria-disabled="true" href="#/download">暂无补丁可下载</a>
-        </div>
-      </div>
-      <div class="note">
-        补丁只用于紧急修：发布时把补丁包放进最新 Release，并在 <code>update/patch.json</code> 里写明 <code>version</code>、<code>url</code>，本页会自动出现下载按钮。没有 <code>update/patch.json</code> 时保持「暂无补丁」。本体解压覆盖到原目录即为升级，配置与实例都保留。
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -233,7 +186,7 @@
 </footer>
 
 <script>
-  const PAGES = ['home', 'features', 'screens', 'download'];
+  const PAGES = ['home', 'features', 'screens'];
 
   function route() {
     const raw = (location.hash || '#/home').replace(/^#\/?/, '').split('?')[0].trim();
@@ -246,7 +199,7 @@
     });
     document.title = name === 'home'
       ? '星火启动器 · 星星之火，可以燎原'
-      : '星火启动器 · ' + ({features: '功能', screens: '界面', download: '下载'}[name]);
+      : '星火启动器 · ' + ({features: '功能', screens: '界面'}[name]);
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
@@ -254,23 +207,16 @@
 
   // 补丁清单：有 update/patch.json 才亮起补丁下载
   (async function loadPatch() {
-    const btn = document.getElementById('patchBtn');
     const homeBtn = document.getElementById('homePatchBtn');
     try {
       const res = await fetch('update/patch.json', { cache: 'no-store' });
       if (!res.ok) return;
       const info = await res.json();
       if (!info || !info.version || !info.url) return;
-      document.getElementById('patchVersion').textContent = info.version;
-      const sizeEl = document.getElementById('patchSize');
-      if (sizeEl && info.size) sizeEl.textContent = info.size;
-      btn.href = info.url;
-      btn.setAttribute('aria-disabled', 'false');
-      btn.textContent = '↓ 下载补丁 ' + info.version;
       homeBtn.href = info.url;
       homeBtn.setAttribute('aria-disabled', 'false');
       homeBtn.textContent = '↓ 下载补丁 ' + info.version;
-    } catch (e) { /* 没有清单就保持「暂无补丁」 */ }
+    } catch (e) { /* 没有清单就保持「当前无补丁」 */ }
   })();
 </script>
 </body>
