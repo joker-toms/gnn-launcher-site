@@ -1,1 +1,425 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星火启动器 · 星星之火，可以燎原</title>
+<meta name="description" content="星火启动器 GNN Launcher：Windows 上的 Minecraft 启动器。支持版本管理、资源库（Modrinth / CurseForge）、多线程下载、正版登录、县级时长排行榜与崩溃分析。" />
+<style>
+  :root{
+    --bg:#0a0a11;--bg-2:#0f0f19;--panel:#15151f;--panel-2:#1b1b27;
+    --line:rgba(255,255,255,.09);--text:#eceaf3;--muted:#9c98ad;
+    --accent:#ff8a3d;--accent-2:#ffb64d;--violet:#9b6bff;--ok:#57d68c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;
+    background:radial-gradient(1200px 620px at 82% -8%,rgba(255,138,61,.16),transparent 62%),
+      radial-gradient(900px 520px at 8% 6%,rgba(155,107,255,.16),transparent 60%),var(--bg);
+    color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1060px,92vw);margin:0 auto}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:rgba(10,10,17,.74);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:24px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:15px}
+  .brand img{width:28px;height:28px;border-radius:8px}
+  .brand small{display:block;font-weight:400;font-size:9.5px;color:var(--muted);letter-spacing:2px}
+  .nav-links{display:flex;gap:6px;margin-left:auto}
+  .nav-links a{padding:7px 14px;border-radius:9px;font-size:13.5px;color:var(--muted);transition:.16s}
+  .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .nav-links a.on{color:var(--text);background:rgba(255,138,61,.14);box-shadow:inset 0 0 0 1px rgba(255,138,61,.3)}
+  .nav-cta{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#20130a;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+  @media(max-width:760px){.nav-links{display:none}}
+
+  main{flex:1;padding:34px 0 60px}
+  .page{display:none;animation:fade .32s ease}
+  .page.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* 首页 */
+  .home{min-height:calc(100vh - 300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 0}
+  .home-logo{width:clamp(150px,22vw,210px);height:auto;border-radius:26px;
+    box-shadow:0 26px 70px rgba(255,138,61,.22),0 0 0 1px rgba(255,255,255,.08)}
+  .home h1{font-size:clamp(30px,4.6vw,48px);margin:26px 0 6px;letter-spacing:-.5px}
+  .home h1 em{font-style:normal;background:linear-gradient(120deg,var(--accent),var(--accent-2) 45%,var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .home p{margin:0;color:var(--muted);font-size:14.5px}
+  .ver{margin:18px 0 22px;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--accent-2);
+    border:1px solid rgba(255,138,61,.35);background:rgba(255,138,61,.08);padding:5px 13px;border-radius:999px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(87,214,140,.16)}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .btn{padding:13px 26px;border-radius:12px;font-weight:700;font-size:14.5px;border:1px solid var(--line);
+    display:inline-flex;align-items:center;gap:9px;transition:.18s;cursor:pointer}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#22140b;border:none;
+    box-shadow:0 14px 34px rgba(255,138,61,.24)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-ghost{background:var(--panel);color:var(--text)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.24)}
+  .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+  .home .facts{margin-top:22px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;color:var(--muted);font-size:12px}
+  .home .facts b{color:var(--text);font-weight:600}
+
+  /* 通用区块 */
+  .sec-head{margin-bottom:26px}
+  .sec-head h2{font-size:clamp(22px,3vw,29px);margin:0;letter-spacing:-.3px}
+  .sec-head p{color:var(--muted);margin:6px 0 0;font-size:13.5px;max-width:62ch}
+  .kicker{font-size:11.5px;letter-spacing:3px;color:var(--accent-2);text-transform:uppercase;margin-bottom:6px}
+
+  .grid{display:grid;gap:15px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g3,.g2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;transition:.2s}
+  .card:hover{border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
+  .card h3{margin:0 0 7px;font-size:15.5px}
+  .card p{margin:0;color:var(--muted);font-size:13px}
+  .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:13px;
+    background:rgba(255,138,61,.12);border:1px solid rgba(255,138,61,.28);color:var(--accent);font-size:16px}
+  .ico.v{background:rgba(155,107,255,.12);border-color:rgba(155,107,255,.3);color:#b795ff}
+
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+  @media(max-width:900px){.shots{grid-template-columns:1fr}}
+  .shot{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .shot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+  .shot div{padding:11px 13px;color:var(--muted);font-size:12.5px}
+  .shot b{color:var(--text);font-weight:600;display:block;margin-bottom:2px;font-size:13px}
+
+
+  /* 排行榜 */
+  .rank-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 13px;border-radius:8px;cursor:pointer;transition:.16s}
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:rgba(255,138,61,.16);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,138,61,.3)}
+  #rankCode{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:8px 12px;font:inherit;font-size:12.5px;min-width:190px}
+  .rank-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+  table.rank{width:100%;border-collapse:collapse;font-size:13px}
+  table.rank th{text-align:left;font-weight:600;color:var(--muted);font-size:11.5px;letter-spacing:.5px;
+    padding:11px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+  table.rank td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.05)}
+  table.rank tr:last-child td{border-bottom:0}
+  table.rank tr:hover td{background:rgba(255,255,255,.03)}
+  .rk{color:var(--accent-2);font-weight:700;font-variant-numeric:tabular-nums}
+  .rank-empty{padding:46px 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.95}
+  .rank-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    padding:12px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  .rank-foot button{background:var(--panel-2);border:1px solid var(--line);color:var(--text);font:inherit;
+    font-size:12px;padding:6px 13px;border-radius:8px;cursor:pointer}
+  .rank-foot button[disabled]{opacity:.45;cursor:not-allowed}
+  .rank-note{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.9}
+  .api-row{display:flex;gap:8px;margin-top:8px;max-width:620px}
+  .api-row input{flex:1;min-width:0;background:var(--bg-2);border:1px solid var(--line);border-radius:9px;
+    color:var(--text);padding:8px 11px;font:inherit;font-size:12.5px}
+  .api-row button{padding:8px 15px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}
+
+  footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}
+  .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#/home">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KMq0bqqeOoHw9qxPS3ycBQwPnNh" alt="星火启动器图标" />
+      <span>星火启动器<small>GNN LAUNCHER</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#/home" data-nav="home">首页</a>
+      <a href="#/features" data-nav="features">功能</a>
+      <a href="#/screens" data-nav="screens">界面</a>
+      <a href="#/rank" data-nav="rank">排行榜</a>
+    </nav>
+    <a class="nav-cta" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XLq1bIrz4ogFAvxHjLPcP8awnTf">下载 0.0.16</a>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 首页：只有大 logo 与下载按钮 ===== -->
+  <section class="page" data-page="home">
+    <div class="wrap home">
+      <img class="home-logo" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KMq0bqqeOoHw9qxPS3ycBQwPnNh" alt="星火启动器" />
+      <h1>星火启动器 · <em>星星之火，可以燎原</em></h1>
+      <p>Windows 上的 Minecraft 启动器，解压即用，单文件便携</p>
+      <span class="ver"><span class="dot"></span> 0.0.16 · 2026-12-20</span>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XLq1bIrz4ogFAvxHjLPcP8awnTf">↓ 下载本体</a>
+        <a class="btn btn-ghost" id="homePatchBtn" aria-disabled="true">补丁 · 当前无补丁</a>
+      </div>
+      <div class="facts">
+        <span>运行环境 <b>Windows 10 / 11 x64</b></span>
+        <span>运行时 <b>自包含 .NET 8</b></span>
+        <span>形态 <b>单文件便携</b></span>
+        <span>签名 <b>Authenticode 已签名</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 功能 ===== -->
+  <section class="page" data-page="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Features</div>
+        <h2>把日常操作收进一个窗口</h2>
+        <p>不追求把每个按钮都堆出来，只保留装实例、找资源、拉账号、看数据这几件真正常用的事。</p>
+      </div>
+      <div class="grid g3">
+        <div class="card"><div class="ico">▤</div><h3>版本管理并入启动页</h3><p>启动页下方「版本设置 / 资源」两个副栏目，内存、Java、JVM 参数与整合包导出都在这里；PCL 实例可直接导入，不复制游戏文件。</p></div>
+        <div class="card"><div class="ico v">◈</div><h3>资源库：Modrinth + CurseForge</h3><p>本体、Mod、光影、材质包、数据包、地图、整合包七类；封面 + 分类标签的卡片样式，单页 100 条分页，精选列表不按版本过滤。</p></div>
+        <div class="card"><div class="ico">⇉</div><h3>多线程下载</h3><p>默认「自动」，按当前网络与镜像响应择优并发；也可以在设置里手动指定线程数，安装进度与校验结果都在界面上。</p></div>
+        <div class="card"><div class="ico v">◉</div><h3>正版登录</h3><p>Microsoft 账号设备码登录，令牌用 Windows DPAPI 加密后只落本机；未绑定正版时启动前会提示，非正版无法参与时长排行榜。</p></div>
+        <div class="card"><div class="ico">▲</div><h3>县级时长排行榜</h3><p>只统计正版游戏时长，按全国 / 省 / 市 / 县四档查看；地区由授权定位获取，30 天只能改一次，注册需要邮箱验证码。</p></div>
+        <div class="card"><div class="ico v">✳</div><h3>崩溃分析与异常退出</h3><p>游戏异常退出时弹窗给出三个选择：确认、导入工作台自动分析、导出报告；内置判据按规则包定位到具体原因。</p></div>
+        <div class="card"><div class="ico">✦</div><h3>启动动画</h3><p>镐与锄对敲、火星汇聚成徽章，最后浮出「星星之火，可以燎原」；可在设置里关闭，也可以换成自己的图片或视频。</p></div>
+        <div class="card"><div class="ico v">↻</div><h3>更新检测</h3><p>读本站的更新清单判断有没有新版本；服务端另有补丁状态接口，紧急修时直接提示补丁包地址。</p></div>
+        <div class="card"><div class="ico">▣</div><h3>服务端同源双入口</h3><p>同一个 exe：默认开界面，加 <code>--serve</code> 起排行榜服务；另提供目录部署版服务端，支持只替换变化文件的补丁更新。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 界面 ===== -->
+  <section class="page" data-page="screens">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Screens</div>
+        <h2>实际界面</h2>
+        <p>下面三张都是 0.0.16 分发版跑出来的截图，未做修图。</p>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AftKb88bRoolBPxlD0Bch4cxnbe" alt="启动页" />
+          <div><b>启动页</b>版本设置与资源副栏目，右侧账户 / 启动</div>
+        </figure>
+        <figure class="shot">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qx24bjNXPoG6G5x7mexc4odgnye" alt="资源库" />
+          <div><b>资源库</b>七类资源、双来源切换、版本与加载器筛选</div>
+        </figure>
+        <figure class="shot">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QGrNbJXydopKubxlYCrc3FJhnKf" alt="版本与更新" />
+          <div><b>设置 · 版本与更新</b>客户端版本、服务端版本与待打补丁</div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 排行榜：榜单只在官网，客户端只上报时长 ===== -->
+  <section class="page" data-page="rank">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Leaderboard</div>
+        <h2>县级时长排行榜</h2>
+        <p>只统计正版（Microsoft 账户）游戏时长。范围分全国 / 省 / 市 / 县四档，区划代码由客户端注册时授权识别。</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="seg" id="rankScope">
+          <button type="button" data-scope="national" class="on">全国</button>
+          <button type="button" data-scope="province">全省</button>
+          <button type="button" data-scope="city">全市</button>
+          <button type="button" data-scope="county">全县</button>
+        </div>
+        <div class="seg" id="rankPeriod">
+          <button type="button" data-period="week" class="on">本周</button>
+          <button type="button" data-period="month">本月</button>
+          <button type="button" data-period="all">总榜</button>
+        </div>
+        <input id="rankCode" placeholder="区划代码（可选，如 330106）" />
+      </div>
+
+      <div class="rank-card">
+        <div id="rankBody">
+          <div class="rank-empty" id="rankState">正在读取排行榜…</div>
+        </div>
+        <div class="rank-foot">
+          <span id="rankMeta">—</span>
+          <span>
+            <button type="button" id="rankPrev" disabled>上一页</button>
+            <span id="rankPage" style="margin:0 10px">1 / 1</span>
+            <button type="button" id="rankNext" disabled>下一页</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="rank-note">
+        排行榜服务地址：<b id="apiShown">未配置</b>
+        <div class="api-row">
+          <input id="apiInput" placeholder="https://你的排行榜服务地址（不含结尾 /api）" />
+          <button type="button" id="apiSave">保存并读取</button>
+        </div>
+        客户端只做注册 / 加入授权 / 时长上报这些接入动作；榜单查询、范围与分页全部在这张页面上完成。
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>星火启动器 GNN Launcher · 0.0.16 · 便携模式</div>
+    <div>本地优先 · 凭据 DPAPI 加密 · 排行榜自愿加入</div>
+  </div>
+</footer>
+
+<script>
+  const PAGES = ['home', 'features', 'screens', 'rank'];
+
+  function route() {
+    const raw = (location.hash || '#/home').replace(/^#\/?/, '').split('?')[0].trim();
+    const name = PAGES.includes(raw) ? raw : 'home';
+    document.querySelectorAll('[data-page]').forEach((el) => {
+      el.classList.toggle('on', el.dataset.page === name);
+    });
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.classList.toggle('on', el.dataset.nav === name);
+    });
+    document.title = name === 'home'
+      ? '星火启动器 · 星星之火，可以燎原'
+      : '星火启动器 · ' + ({features: '功能', screens: '界面', rank: '排行榜'}[name]);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // 补丁清单：有 update/patch.json 才亮起补丁下载
+  (async function loadPatch() {
+    const homeBtn = document.getElementById('homePatchBtn');
+    try {
+      const res = await fetch('update/patch.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const info = await res.json();
+      if (!info || !info.version || !info.url) return;
+      homeBtn.href = info.url;
+      homeBtn.setAttribute('aria-disabled', 'false');
+      homeBtn.textContent = '↓ 下载补丁 ' + info.version;
+    } catch (e) { /* 没有清单就保持「当前无补丁」 */ }
+  })();
+
+  // ===== 排行榜：官网读、客户端只上报 =====
+  const RANK_BASE_KEY = 'gnn.apiBase';
+  const rankQ = { scope: 'national', period: 'week', code: '', page: 1, size: 20 };
+  let rankTotal = 0;
+
+  function rankBase() {
+    return (localStorage.getItem(RANK_BASE_KEY) || '').replace(/\/+$/, '');
+  }
+
+  function fmtSeconds(sec) {
+    const s = Number(sec) || 0;
+    const h = Math.floor(s / 3600);
+    const m = Math.round((s % 3600) / 60);
+    if (h <= 0) return m + ' 分钟';
+    return h + ' 小时' + (m > 0 ? ' ' + m + ' 分' : '');
+  }
+
+  function rankSetState(html) {
+    document.getElementById('rankBody').innerHTML = '<div class="rank-empty">' + html + '</div>';
+  }
+
+  function renderRank(data) {
+    rankTotal = data.total || 0;
+    const page = data.page || 1;
+    const size = data.size || rankQ.size;
+    const maxPage = Math.max(1, Math.ceil(rankTotal / size));
+    const rows = data.entries || [];
+
+    if (!rows.length) {
+      rankSetState('这个范围暂时还没有人上榜。<br />用正版账户在客户端启动游戏，时长会自动累计到官网榜单。');
+    } else {
+      const head = '<table class="rank"><thead><tr><th style="width:64px">名次</th><th>玩家</th>' +
+        '<th style="width:190px">地区</th><th style="width:150px;text-align:right">时长</th></tr></thead><tbody>';
+      const body = rows.map((r) => {
+        const region = [r.city, r.county].filter(Boolean).join(' · ') || '—';
+        return '<tr' + (r.isMe ? ' class="me"' : '') + '><td class="rk">#' + r.rank + '</td>' +
+          '<td>' + (r.name || '—') + '</td><td>' + region + '</td>' +
+          '<td style="text-align:right">' + fmtSeconds(r.seconds) + '</td></tr>';
+      }).join('');
+      document.getElementById('rankBody').innerHTML = head + body + '</tbody></table>';
+    }
+
+    document.getElementById('rankMeta').textContent =
+      (data.regionName || '全国') + ' · 共 ' + rankTotal + ' 人' +
+      (data.myRank > 0 ? ' · 我的名次 #' + data.myRank : '');
+    document.getElementById('rankPage').textContent = page + ' / ' + maxPage;
+    document.getElementById('rankPrev').disabled = page <= 1;
+    document.getElementById('rankNext').disabled = page >= maxPage;
+    rankQ.page = page;
+  }
+
+  async function loadRank() {
+    const base = rankBase();
+    const apiShown = document.getElementById('apiShown');
+    apiShown.textContent = base || '未配置';
+    if (!base) {
+      rankSetState('还没有配置排行榜服务地址。<br />在下方填入服务地址后点「保存并读取」，榜单才会显示。');
+      return;
+    }
+    rankSetState('正在读取排行榜…');
+    const url = base + '/api/leaderboard?scope=' + encodeURIComponent(rankQ.scope) +
+      '&period=' + encodeURIComponent(rankQ.period) +
+      '&page=' + rankQ.page + '&size=' + rankQ.size +
+      (rankQ.code ? '&code=' + encodeURIComponent(rankQ.code) : '');
+    try {
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      renderRank(await res.json());
+    } catch (err) {
+      rankSetState('读取失败：' + err.message + '<br />确认服务已启动，且允许本站跨域访问（CORS）。');
+      document.getElementById('rankMeta').textContent = '—';
+    }
+  }
+
+  document.querySelectorAll('#rankScope button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#rankScope button').forEach((b) => b.classList.remove('on'));
+      btn.classList.add('on');
+      rankQ.scope = btn.dataset.scope;
+      rankQ.page = 1;
+      loadRank();
+    });
+  });
+
+  document.querySelectorAll('#rankPeriod button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#rankPeriod button').forEach((b) => b.classList.remove('on'));
+      btn.classList.add('on');
+      rankQ.period = btn.dataset.period;
+      rankQ.page = 1;
+      loadRank();
+    });
+  });
+
+  document.getElementById('rankCode').addEventListener('change', (e) => {
+    rankQ.code = (e.target.value || '').trim();
+    rankQ.page = 1;
+    loadRank();
+  });
+
+  document.getElementById('rankPrev').addEventListener('click', () => {
+    if (rankQ.page > 1) { rankQ.page -= 1; loadRank(); }
+  });
+
+  document.getElementById('rankNext').addEventListener('click', () => {
+    rankQ.page += 1; loadRank();
+  });
+
+  document.getElementById('apiSave').addEventListener('click', () => {
+    const v = (document.getElementById('apiInput').value || '').trim().replace(/\/+$/, '');
+    if (v) localStorage.setItem(RANK_BASE_KEY, v);
+    else localStorage.removeItem(RANK_BASE_KEY);
+    rankQ.page = 1;
+    loadRank();
+  });
+
+  const savedBase = localStorage.getItem(RANK_BASE_KEY);
+  if (savedBase) document.getElementById('apiInput').value = savedBase;
+  loadRank();
+
+</script>
+</body>
+</html>
