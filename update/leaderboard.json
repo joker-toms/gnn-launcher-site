@@ -1,0 +1,5 @@
+{
+  "api": "https://4caa06c62a6a2d.app.lhr.life",
+  "note": "免费公网隧道地址会轮换；换地址后只改这个文件并双推 main/gh-pages 即可，页面与客户端不用重新发版。",
+  "updatedAt": "2026-12-20"
+}
