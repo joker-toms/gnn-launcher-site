@@ -97,10 +97,6 @@
   .pill{font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:400}
   .meta{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;color:var(--muted)}
   .meta b{color:var(--text);font-weight:600}
-  .hash{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;word-break:break-all;color:#cfcadf}
-  .copy{align-self:flex-start;background:transparent;border:1px solid var(--line);color:var(--muted);
-    border-radius:8px;padding:5px 11px;font-size:11.5px;cursor:pointer}
-  .copy:hover{color:var(--text);border-color:rgba(255,255,255,.24)}
   .note{border:1px solid rgba(255,182,77,.26);background:rgba(255,182,77,.07);border-radius:12px;
     padding:13px 15px;color:#f0d9b8;font-size:12.5px;margin-top:16px}
 
@@ -194,7 +190,7 @@
     </div>
   </section>
 
-  <!-- ===== 下载：只有本体与补丁 ===== -->
+  <!-- ===== 下载：只有本体与补丁，每张卡只显示版本 / 大小 / 运行环境 ===== -->
   <section class="page" data-page="download">
     <div class="wrap">
       <div class="sec-head">
@@ -207,28 +203,23 @@
           <h3>星火启动器本体 <span class="pill">win-x64 · 完整包</span></h3>
           <div class="meta">
             <span>版本</span><b>0.0.16（2026-12-20）</b>
-            <span>文件</span><b>GNN-Launcher-0.0.16-win-x64.zip</b>
-            <span>大小</span><b>84.9 MB（88,984,488 字节）</b>
-            <span>主程序</span><b>GNN.exe 95,264,192 字节，已签名</b>
+            <span>大小</span><b>84.9 MB</b>
             <span>运行环境</span><b>Windows 10 / 11 x64，无需安装 .NET</b>
-            <span>SHA-256</span><span class="hash" id="sha-client">855FB4AEDC70CFDFA6C1B676A8D3EC5A0C39A2A502CB29153E953E9F86742A50</span>
           </div>
-          <button class="copy" data-copy="sha-client">复制校验值</button>
           <a class="btn btn-primary" href="https://github.com/joker-toms/gnn-launcher-site/releases/latest/download/GNN-Launcher-0.0.16-win-x64.zip">↓ 下载本体</a>
         </div>
         <div class="dlcard">
           <h3>补丁 <span class="pill">按需发布</span></h3>
           <div class="meta" id="patchMeta">
-            <span>状态</span><b id="patchState">当前无补丁</b>
-            <span>版本</span><b id="patchVersion">—</b>
-            <span>文件</span><b id="patchFile">—</b>
-            <span>SHA-256</span><span class="hash" id="patchSha">—</span>
+            <span>版本</span><b id="patchVersion">暂无补丁</b>
+            <span>大小</span><b id="patchSize">—</b>
+            <span>运行环境</span><b>Windows 10 / 11 x64，无需安装 .NET</b>
           </div>
           <a class="btn btn-ghost" id="patchBtn" aria-disabled="true" href="#/download">暂无补丁可下载</a>
         </div>
       </div>
       <div class="note">
-        补丁只用于紧急修：发布时把补丁包放进最新 Release，并在 <code>update/patch.json</code> 里写明 <code>version</code>、<code>url</code>、<code>sha256</code>，本页会自动出现下载按钮。没有 <code>update/patch.json</code> 时按钮保持「暂无补丁」。本体解压覆盖到原目录即为升级，配置与实例都保留。
+        补丁只用于紧急修：发布时把补丁包放进最新 Release，并在 <code>update/patch.json</code> 里写明 <code>version</code>、<code>url</code>，本页会自动出现下载按钮。没有 <code>update/patch.json</code> 时保持「暂无补丁」。本体解压覆盖到原目录即为升级，配置与实例都保留。
       </div>
     </div>
   </section>
@@ -270,10 +261,9 @@
       if (!res.ok) return;
       const info = await res.json();
       if (!info || !info.version || !info.url) return;
-      document.getElementById('patchState').textContent = '可下载';
       document.getElementById('patchVersion').textContent = info.version;
-      document.getElementById('patchFile').textContent = info.url.split('/').pop();
-      document.getElementById('patchSha').textContent = info.sha256 || '—';
+      const sizeEl = document.getElementById('patchSize');
+      if (sizeEl && info.size) sizeEl.textContent = info.size;
       btn.href = info.url;
       btn.setAttribute('aria-disabled', 'false');
       btn.textContent = '↓ 下载补丁 ' + info.version;
@@ -282,20 +272,6 @@
       homeBtn.textContent = '↓ 下载补丁 ' + info.version;
     } catch (e) { /* 没有清单就保持「暂无补丁」 */ }
   })();
-
-  // 复制校验值
-  document.querySelectorAll('.copy').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const target = document.getElementById(btn.dataset.copy);
-      const text = target ? target.textContent.trim() : '';
-      try {
-        await navigator.clipboard.writeText(text);
-        const old = btn.textContent;
-        btn.textContent = '已复制';
-        setTimeout(() => { btn.textContent = old; }, 1400);
-      } catch { btn.textContent = '请手动选择复制'; }
-    });
-  });
 </script>
 </body>
 </html>
